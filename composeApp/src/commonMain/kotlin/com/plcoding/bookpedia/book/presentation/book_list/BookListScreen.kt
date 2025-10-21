@@ -4,19 +4,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.plcoding.bookpedia.book.domain.Book
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun BookListRootScreen(
     viewModel: BookListViewModel = koinViewModel(),
-    onBookClick: () -> Unit,
+    onBookClick: (Book) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     BookListScreen(
         state = state,
-        onAction = viewModel::onAction,
+        onAction = { action ->
+            when (action) {
+                is BookListAction.OnBookSelected -> onBookClick(action.book)
+                else -> Unit
+            }
+
+            viewModel.onAction(action)
+        }
     )
 }
 
